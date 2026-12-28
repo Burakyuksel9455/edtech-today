@@ -94,13 +94,14 @@ function row(item) {
 
 function render() {
   if (!data) return;
-  const page = location.hash === "#sources" || location.hash === "#settings";
-  if (!page) $("heading").textContent = showSaved ? "Saved" : "Today";
-  $("savedToggle").textContent = showSaved ? "Back" : "Saved";
+  const page = location.hash !== "#all"; // the list is only on "Browse all"
+  if (!page) $("heading").textContent = showSaved ? "Saved" : "All stories";
+  $("savedToggle").textContent = showSaved && !page ? "Back" : "Saved";
   $("undo").hidden = page || !lastHidden || showSaved;
   $("export").hidden = page || !showSaved || !saved.length;
   renderSources();
   renderSettings();
+  renderCards();
   const fresh = baseline ? visible().filter((i) => !baseline.has(i.url)).length : 0;
   $("status").textContent = "Updated " + ago(data.updated) + (fresh ? " · " + fresh + " new" : "") + (data.failed.length ? " · could not read: " + data.failed.join(", ") : "");
   const sections = groups().map(({ topic, items, more }) => {
@@ -117,6 +118,87 @@ function render() {
   $("list").replaceChildren(...(sections.length ? sections : [el("p", query() ? "No headline matches." : showSaved ? "Nothing saved yet." : "Nothing new right now.")]));
 }
 
+// --- Today: five stories, one at a time ---
+const today = () => new Date().toLocaleDateString("en-CA");
+let deck = store("deck", null), dealt = store("dealt", []);
+
+// Stories from different sources and topics, keyword matches and summaries first. Releases stay in Browse all.
+function deal() {
+  const pool = visible().filter((i) => within(i, 14) && i.topic !== "Software updates" && !dealt.includes(i.url) && !saved.some((s) => s.url === i.url))
+    .sort((a, b) => Number(!!b.summary) - Number(!!a.summary) || rank(a, b));
+  const picked = [];
+  const newSource = (i) => !picked.some((p) => p.source === i.source);
+  const newTopic = (i) => !picked.some((p) => p.topic === i.topic);
+  // A card should say something, so stories with a summary are used up first.
+  for (const fits of [(i) => i.summary && newSource(i) && newTopic(i), (i) => i.summary && newSource(i), (i) => newSource(i) && newTopic(i), () => true])
+    for (const item of pool) if (picked.length < 5 && !picked.includes(item) && fits(item)) picked.push(item);
+  return picked;
+}
+
+function decide(item, keep) {
+  deck.done.push({ url: item.url, keep, added: keep && !saved.some((s) => s.url === item.url) });
+  if (keep && !saved.some((s) => s.url === item.url)) saved = [...saved, item];
+  persist();
+  localStorage.setItem("deck", JSON.stringify(deck));
+  renderCards();
+}
+function undoCard() {
+  const last = deck.done.pop();
+  if (last?.added) saved = saved.filter((s) => s.url !== last.url);
+  persist();
+  localStorage.setItem("deck", JSON.stringify(deck));
+  renderCards();
+}
+
+function renderCards() {
+  if (!data) return;
+  if (!deck || deck.day !== today() || !deck.items.length) {
+    const items = deal();
+    deck = { day: today(), items, done: [] };
+    dealt = [...dealt, ...items.map((i) => i.url)].slice(-300);
+    localStorage.setItem("deck", JSON.stringify(deck));
+    localStorage.setItem("dealt", JSON.stringify(dealt));
+  }
+  const item = deck.items[deck.done.length];
+  const nodes = [];
+  if (item) {
+    nodes.push(el("small", (deck.done.length + 1) + " of " + deck.items.length));
+    const card = el("article", "", { class: "deck" });
+    card.append(el("small", item.source + (item.date ? " · " + ago(item.date) : "")), el("h2", item.title));
+    if (item.summary) card.append(el("p", item.summary));
+    card.append(el("a", "Open article", { class: "button", href: /^https?:/i.test(item.url) ? item.url : "#", target: "_blank", rel: "noopener noreferrer" }));
+    swipe(card, (keep) => decide(item, keep));
+    const choices = el("div", "", { class: "choices" });
+    const skip = el("button", "Skip"), keep = el("button", "Keep", { class: "primary" });
+    skip.onclick = () => decide(item, false);
+    keep.onclick = () => decide(item, true);
+    choices.append(skip, keep);
+    nodes.push(card, choices);
+  } else {
+    const kept = deck.done.filter((d) => d.keep).length;
+    const card = el("div", "", { class: "deck" });
+    card.append(el("h2", deck.items.length ? "Done for today" : "Nothing new yet"), el("p", deck.items.length ? "You kept " + kept + " of " + deck.items.length + ". New stories come tomorrow." : "Check back after the next update."));
+    nodes.push(card);
+  }
+  if (deck.done.length) {
+    const back = el("button", "Undo last", { class: "wide" });
+    back.onclick = undoCard;
+    nodes.push(back);
+  }
+  nodes.push(el("a", "Browse all", { class: "button wide", href: "#all" }));
+  $("cards").replaceChildren(...nodes);
+}
+
+// Drag right to keep, left to skip.
+function swipe(card, done) {
+  let start = null, dx = 0;
+  const reset = () => { start = null; dx = 0; card.style.transform = ""; };
+  card.onpointerdown = (e) => { if (!e.target.closest("a")) { start = e.clientX; card.setPointerCapture(e.pointerId); } };
+  card.onpointermove = (e) => { if (start !== null) { dx = e.clientX - start; card.style.transform = "translateX(" + dx + "px) rotate(" + dx / 40 + "deg)"; } };
+  card.onpointerup = () => { const moved = dx; reset(); if (Math.abs(moved) > 90) done(moved > 0); };
+  card.onpointercancel = reset;
+}
+
 async function load() {
   try {
     const res = await fetch("data.json", { cache: "no-cache" });
@@ -131,7 +213,11 @@ async function load() {
   } catch { if (!data) $("status").textContent = "Could not load the news. Check your connection and reopen the app."; }
 }
 
-$("savedToggle").onclick = () => { showSaved = !showSaved; render(); };
+$("savedToggle").onclick = () => {
+  if (location.hash !== "#all") { showSaved = true; location.hash = "#all"; return; }
+  showSaved = !showSaved;
+  render();
+};
 $("undo").querySelector("button").onclick = () => { hidden = hidden.filter((u) => u !== lastHidden); lastHidden = null; persist(); render(); };
 // --- GitHub: the source list is the file sources.txt in the repository ---
 async function github(path, options = {}) {
@@ -262,14 +348,18 @@ $("refresh").onclick = async () => {
 };
 
 function route() {
-  const page = ["#sources", "#settings"].includes(location.hash) ? location.hash.slice(1) : "today";
-  $("list").hidden = $("status").hidden = $("savedToggle").hidden = $("search").hidden = page !== "today";
-  $("export").hidden = page !== "today" || !showSaved || !saved.length;
+  const page = ["#sources", "#settings", "#all"].includes(location.hash) ? location.hash.slice(1) : "today";
+  if (page === "today") showSaved = false;
+  $("list").hidden = $("status").hidden = $("search").hidden = page !== "all";
+  $("savedToggle").hidden = page !== "today" && page !== "all";
+  $("cards").hidden = page !== "today";
+  $("export").hidden = page !== "all" || !showSaved || !saved.length;
   $("sourcesView").hidden = page !== "sources";
   $("settingsView").hidden = page !== "settings";
-  $("heading").textContent = page === "sources" ? "Sources" : page === "settings" ? "Settings" : showSaved ? "Saved" : "Today";
-  $("undo").hidden = page !== "today" || !lastHidden || showSaved;
-  document.querySelectorAll("nav a").forEach((a) => a.toggleAttribute("aria-current", a.hash === "#" + page));
+  $("heading").textContent = page === "sources" ? "Sources" : page === "settings" ? "Settings" : page === "today" ? "Today" : showSaved ? "Saved" : "All stories";
+  $("undo").hidden = page !== "all" || !lastHidden || showSaved;
+  document.querySelectorAll("nav a").forEach((a) => a.toggleAttribute("aria-current", a.hash === "#" + (page === "all" ? "today" : page)));
+  render();
   renderSettings();
   if (page === "sources" && token) loadFile().catch((err) => { $("sourceNote").textContent = err.message; });
   window.scrollTo(0, 0);
