@@ -14,11 +14,57 @@
 <header>
   <h1 id="heading">Today</h1>
   <button id="savedToggle">Saved</button>
-  <a id="sources" class="button" target="_blank" rel="noopener" hidden>Sources</a>
 </header>
 <p id="status" role="status">Loading…</p>
 <p id="undo" role="status" hidden>Hidden. <button>Undo</button></p>
 <main id="list"></main>
+
+<section id="sourcesView" class="view" hidden>
+  <form id="addForm">
+    <label>Website, feed or search<input id="address" required autocapitalize="none" autocomplete="off" placeholder="example.org"></label>
+    <label>Type<select id="type">
+      <option value="">Website or feed</option>
+      <option value="linkedin: ">LinkedIn topic or person</option>
+      <option value="research: ">Research search</option>
+      <option value="github.com/">GitHub project (owner/name)</option>
+    </select></label>
+    <label>Name (optional)<input id="name" autocomplete="off"></label>
+    <button class="primary">Add source</button>
+  </form>
+  <p id="sourceNote" class="note" role="status"></p>
+  <div id="sourceList" class="card"></div>
+</section>
+
+<section id="settingsView" class="view" hidden>
+  <div class="card pad">
+    <h2>Connect to GitHub</h2>
+    <p class="note" id="connection" role="status"></p>
+    <ol class="note">
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub's new token page</a>.</li>
+      <li>Repository access: <b>Only select repositories</b> → <b>edtech-today</b>.</li>
+      <li>Permissions: <b>Contents</b> and <b>Actions</b>, both <b>Read and write</b>.</li>
+      <li>Create the token, copy it and paste it here.</li>
+    </ol>
+    <form id="tokenForm">
+      <label>Token<input id="token" type="password" required autocomplete="off"></label>
+      <button class="primary">Connect</button>
+      <button type="button" id="disconnect" hidden>Disconnect</button>
+    </form>
+  </div>
+  <div class="card pad">
+    <h2>Today screen</h2>
+    <label>Headlines shown<select id="limit"><option>10</option><option>15</option><option>20</option></select></label>
+    <button id="unhide"></button>
+    <button id="refresh">Fetch news now</button>
+    <p class="note" id="settingsNote" role="status"></p>
+  </div>
+</section>
+
+<nav>
+  <a href="#today">Today</a>
+  <a href="#sources">Sources</a>
+  <a href="#settings">Settings</a>
+</nav>
 <script src="app.js"></script>
 </body>
 </html>

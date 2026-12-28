@@ -68,7 +68,7 @@ async function read(address) {
 }
 
 const lines = (await readFile("sources.txt", "utf8")).split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
-const items = [], failed = [], seen = new Set();
+const items = [], failed = [], sources = [], seen = new Set();
 for (const line of lines) {
   const [first, ...rest] = line.split("|").map((s) => s.trim());
   const address = rest.join("|") || first;
@@ -84,9 +84,11 @@ for (const line of lines) {
       items.push({ ...item, source: name, topic: result.topic });
       added++;
     }
+    sources.push({ name, address, ok: true });
     console.log(`OK   ${name}: ${added}`);
   } catch (err) {
     failed.push(name);
+    sources.push({ name, address, ok: false });
     console.log(`FAIL ${name}: ${err.message}`);
   }
 }
@@ -94,4 +96,4 @@ if (!items.length) throw new Error("Nothing could be fetched, so the current sit
 
 await mkdir("dist", { recursive: true });
 await cp("site", "dist", { recursive: true });
-await writeFile("dist/data.json", JSON.stringify({ updated: new Date().toISOString(), failed, items }));
+await writeFile("dist/data.json", JSON.stringify({ updated: new Date().toISOString(), failed, sources, items }));
