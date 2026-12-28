@@ -2,91 +2,202 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#131b24">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFC61A">
 <meta name="robots" content="noindex">
 <title>EdTech Today</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-page="today">
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-today" viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 1 1 17 0M12 17l4.5-6.5"/><circle cx="12" cy="17" r="1.6"/></symbol>
+  <symbol id="i-browse" viewBox="0 0 24 24"><path d="M4 6h16M4 12h7M4 18h6"/><circle cx="16" cy="15" r="3.5"/><path d="M18.6 17.6L21 20"/></symbol>
+  <symbol id="i-bench" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L5 18a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-8.500V3M7.5 15h9"/></symbol>
+  <symbol id="i-kept" viewBox="0 0 24 24"><path d="M6.5 4h11v16.500L12 16l-5.5 4.500z"/></symbol>
+  <symbol id="i-setup" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.8"/><circle cx="8" cy="16" r="2.8"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12.500V20h14v-7.5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M6 9.500l6 6 6-6"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 13.500L4 9l4.5-4.500M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.5 4.500L19 7.5"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+  <symbol id="i-date" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8 3v4M16 3v4"/></symbol>
+</svg>
+
 <header>
-  <h1 id="heading">Today</h1>
-  <button id="savedToggle">Saved</button>
+  <h1 id="heading" tabindex="-1">Today</h1>
+  <a id="setupLink" class="round" href="#settings" aria-label="Settings"><svg aria-hidden="true"><use href="#i-setup"/></svg></a>
 </header>
-<div id="cards" aria-live="polite"></div>
-<input id="search" type="search" placeholder="Search headlines" aria-label="Search headlines">
-<p id="status" role="status">Loading…</p>
-<p id="undo" role="status" hidden>Hidden. <button>Undo</button></p>
-<button id="export" hidden>Export saved items</button>
-<main id="list"></main>
 
-<section id="sourcesView" class="view" hidden>
-  <form id="addForm">
-    <label>Website, feed or search<input id="address" required autocapitalize="none" autocomplete="off" placeholder="example.org"></label>
-    <label>Type<select id="type">
-      <option value="">Website or feed</option>
-      <option value="linkedin: ">LinkedIn topic or person</option>
-      <option value="research: ">Research search</option>
-      <option value="github.com/">GitHub project (owner/name)</option>
-    </select></label>
-    <label>Name (optional)<input id="name" autocomplete="off"></label>
-    <button class="primary">Add source</button>
-  </form>
-  <p id="sourceNote" class="note" role="status"></p>
-  <div id="sourceList" class="card"></div>
-</section>
+<main id="main">
+  <div id="boot">
+    <div class="face skeleton" id="bootWait" role="status"><span class="sr">Loading the news</span><i></i><i></i><i></i><i></i></div>
+    <div class="face empty" id="bootFail" role="alert" hidden>
+      <h2>No news on this phone yet</h2>
+      <p>Check your connection, then try again. After the first visit the last stories stay here offline.</p>
+      <button id="retry" class="primary">Try again</button>
+    </div>
+  </div>
 
-<section id="settingsView" class="view" hidden>
-  <div class="card pad">
-    <h2>Connect to GitHub</h2>
-    <p class="note" id="connection" role="status"></p>
-    <ol class="note">
-      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub's new token page</a>.</li>
-      <li>Repository access: <b>Only select repositories</b> → <b>edtech-today</b>.</li>
-      <li>Permissions: <b>Contents</b> and <b>Actions</b>, both <b>Read and write</b>.</li>
-      <li>Create the token, copy it and paste it here.</li>
-    </ol>
-    <form id="tokenForm">
-      <label>Token<input id="token" type="password" required autocomplete="off"></label>
-      <button class="primary">Connect</button>
-      <button type="button" id="disconnect" hidden>Disconnect</button>
-    </form>
-  </div>
-  <form class="card pad" id="interestForm">
-    <h2>What matters to you</h2>
-    <textarea id="interests" rows="10" aria-label="Keywords"></textarea>
-    <span class="note">One keyword per line. Start with - to hide. Saving needs the GitHub connection.</span>
-    <button class="primary">Save keywords</button>
-    <span class="note" id="interestNote" role="status"></span>
-  </form>
-  <div class="card pad">
-    <h2>AI summaries (optional)</h2>
-    <p class="note" id="aiState"></p>
-    <ol class="note">
-      <li>Create a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</li>
-      <li>Open <a href="https://github.com/Burakyuksel9455/edtech-today/settings/secrets/actions/new" target="_blank" rel="noopener">New repository secret</a> on GitHub.</li>
-      <li>Name: <b>AI_API_KEY</b>. Secret: your key. Save.</li>
-      <li>Tap <b>Fetch news now</b> below.</li>
-    </ol>
-    <p class="note">Only public headlines, feed text and your keywords are sent. Free plans have limits and may use what is sent to improve their models.</p>
-  </div>
-  <div class="card pad">
-    <h2>Today screen</h2>
-    <label>Headlines shown<select id="limit"><option>10</option><option>15</option><option>20</option></select></label>
-    <p class="note" id="filtered"></p>
-    <button id="unhide"></button>
-    <button id="refresh">Fetch news now</button>
-    <p class="note" id="settingsNote" role="status"></p>
-  </div>
-</section>
+  <section id="todayView" data-view aria-label="Today's five stories">
+    <p id="announce" class="sr" role="status"></p>
+    <div id="stage"></div>
+    <div id="controls">
+      <p id="guess"></p>
+      <div id="gauge"></div>
+      <div class="choices">
+        <button id="skip">Skip</button>
+        <button id="undoCard" class="knob" aria-label="Undo last choice"><svg aria-hidden="true"><use href="#i-undo"/></svg></button>
+        <button id="keep">Keep</button>
+      </div>
+    </div>
+  </section>
 
-<nav>
-  <a href="#today">Today</a>
-  <a href="#sources">Sources</a>
-  <a href="#settings">Settings</a>
+  <section id="allView" data-view aria-label="Browse all stories" hidden>
+    <input id="search" type="search" placeholder="Search headlines" aria-label="Search headlines" autocomplete="off" enterkeyhint="search">
+    <p id="status" role="status"></p>
+    <div id="list" class="sheet"></div>
+  </section>
+
+  <section id="benchView" data-view aria-label="Bench" hidden>
+    <nav class="selector" aria-label="Bench tools">
+      <a href="#ideas">Ideas<small id="ideasCount"></small></a>
+      <a href="#quiz">Quiz<small id="quizCount"></small></a>
+      <a href="#dates">Dates<small id="datesCount"></small></a>
+      <a href="#radar">Radar<small id="radarCount"></small></a>
+      <span id="selectorKnob" class="dial" aria-hidden="true"></span>
+    </nav>
+    <div id="bench" class="sheet"></div>
+  </section>
+
+  <section id="savedView" data-view aria-label="Kept stories and ideas" hidden>
+    <div class="switch" role="group" aria-label="Show">
+      <button id="keptStories">Stories</button>
+      <button id="keptIdeas">Ideas</button>
+    </div>
+    <div class="sheet">
+      <div id="kept"></div>
+      <button id="export" class="wide"></button>
+    </div>
+  </section>
+
+  <section id="sourcesView" data-view aria-label="Sources" hidden>
+    <div class="sheet">
+      <a class="back" href="#settings">Back to settings</a>
+      <form id="addForm">
+        <h2>Add a source</h2>
+        <label>Website, feed or search<input id="address" required autocapitalize="none" autocomplete="off" placeholder="example.org"></label>
+        <label>Type<select id="type">
+          <option value="">Website or feed</option>
+          <option value="linkedin: ">LinkedIn topic or person</option>
+          <option value="research: ">Research search</option>
+          <option value="github.com/">GitHub project (owner/name)</option>
+        </select></label>
+        <label>Name (optional)<input id="name" autocomplete="off"></label>
+        <button class="primary">Add source</button>
+        <p id="sourceNote" class="note" role="status"></p>
+      </form>
+      <h2>Reading from</h2>
+      <div id="sourceList"></div>
+    </div>
+  </section>
+
+  <section id="settingsView" data-view aria-label="Settings" hidden>
+    <div class="sheet">
+      <div class="block">
+        <p id="newsState"></p>
+        <button id="refresh" class="primary wide">Fetch news now</button>
+        <p class="note" id="settingsNote" role="status"></p>
+      </div>
+      <a class="panel-link" href="#sources"><b>Sources</b><span id="sourceState"></span></a>
+
+      <details id="tastePanel">
+        <summary><b>What it learned</b><span id="tasteState"></span></summary>
+        <p class="note">Keep and Skip move these needles. Four of your five cards follow them. The fifth ignores them, so you still get surprises.</p>
+        <div id="taste"></div>
+        <button id="tasteReset" class="wide">Forget what it learned</button>
+      </details>
+
+      <details>
+        <summary><b>Keywords</b><span>What matters to you</span></summary>
+        <form id="interestForm">
+          <textarea id="interests" rows="10" aria-label="Keywords" autocapitalize="none"></textarea>
+          <p class="note">One keyword per line. Start with - to hide. Saving needs the GitHub connection.</p>
+          <button class="primary">Save keywords</button>
+          <p class="note" id="interestNote" role="status"></p>
+        </form>
+      </details>
+
+      <details>
+        <summary><b>Headlines</b><span id="limitState"></span></summary>
+        <label>Headlines shown in Browse<select id="limit"><option>10</option><option>15</option><option>20</option></select></label>
+        <p class="note" id="filtered"></p>
+        <button id="unhide" class="wide"></button>
+      </details>
+
+      <details id="githubPanel">
+        <summary><b>GitHub connection</b><span id="githubState"></span></summary>
+        <p class="note" id="connection" role="status"></p>
+        <ol>
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub's new token page</a>.</li>
+          <li>Repository access: <b>Only select repositories</b>, then <b>edtech-today</b>.</li>
+          <li>Permissions: <b>Contents</b> and <b>Actions</b>, both <b>Read and write</b>.</li>
+          <li>Create the token, copy it and paste it here.</li>
+        </ol>
+        <form id="tokenForm">
+          <label>Token<input id="token" type="password" required autocomplete="off"></label>
+          <button class="primary">Connect</button>
+          <button type="button" id="disconnect" hidden>Disconnect</button>
+        </form>
+      </details>
+
+      <details>
+        <summary><b>AI</b><span id="aiShort"></span></summary>
+        <p class="note" id="aiState"></p>
+        <details id="aiSteps" class="inner">
+          <summary><b>Setup steps</b></summary>
+          <ol>
+            <li>Get a key from your AI provider. This repository uses OpenRouter: <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">open its keys page</a>.</li>
+            <li>Add a <a href="https://github.com/Burakyuksel9455/edtech-today/settings/secrets/actions/new" target="_blank" rel="noopener noreferrer">new repository secret</a> named <b>AI_API_KEY</b> with that key.</li>
+            <li>To change provider or model, set the <a href="https://github.com/Burakyuksel9455/edtech-today/settings/variables/actions" target="_blank" rel="noopener noreferrer">repository variables</a> <b>AI_BASE_URL</b> and <b>AI_MODEL</b>.</li>
+            <li>Come back and tap <b>Fetch news now</b>.</li>
+          </ol>
+        </details>
+        <p class="note">The key lives on GitHub. This app never asks for it. Only public headlines, feed text and your keywords are sent. Free plans have limits and may use what is sent to improve their models.</p>
+      </details>
+
+      <details>
+        <summary><b>Morning message</b><span>Telegram, about 08:00</span></summary>
+        <ol>
+          <li>In Telegram, open <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a> and create a bot. Copy its token.</li>
+          <li>Send your new bot any message.</li>
+          <li>Open this address in your browser with your token in it, then copy the chat id: <code>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code></li>
+          <li>Add two <a href="https://github.com/Burakyuksel9455/edtech-today/settings/secrets/actions/new" target="_blank" rel="noopener noreferrer">repository secrets</a>: <b>TELEGRAM_BOT_TOKEN</b> and <b>TELEGRAM_CHAT_ID</b>.</li>
+          <li>To test it, open the repository's <a href="https://github.com/Burakyuksel9455/edtech-today/actions" target="_blank" rel="noopener noreferrer">Actions tab</a>, choose <b>Morning message</b>, then <b>Run workflow</b>.</li>
+        </ol>
+        <p class="note">It arrives about 08:00 Istanbul time. Nothing needs to be entered in this app.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<div id="toast" hidden><span id="toastText" role="status"></span><button id="toastUndo">Undo</button><button id="toastClose" aria-label="Dismiss"><svg aria-hidden="true"><use href="#i-cross"/></svg></button></div>
+
+<nav id="tabs" aria-label="Main">
+  <a href="#today" data-tab="today"><svg aria-hidden="true"><use href="#i-today"/></svg>Today</a>
+  <a href="#all" data-tab="all"><svg aria-hidden="true"><use href="#i-browse"/></svg>Browse</a>
+  <a href="#ideas" data-tab="bench"><svg aria-hidden="true"><use href="#i-bench"/></svg>Bench</a>
+  <a href="#saved" data-tab="saved"><svg aria-hidden="true"><use href="#i-kept"/></svg>Kept</a>
 </nav>
+<script src="core.js"></script>
+<script src="today.js"></script>
+<script src="browse.js"></script>
+<script src="bench.js"></script>
+<script src="setup.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

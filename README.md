@@ -10,3 +10,5 @@ Learning technology news on your phone. GitHub refreshes it about every four hou
 - **AI summaries:** add a repository secret named `AI_API_KEY`. Optional variables: `AI_MODEL`, `AI_BASE_URL`.
 
 Saved items, notes and read marks are kept only on your phone.
+- **Morning message:** add the secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. It is sent about 08:00 Istanbul time.
+- **Design notes:** `docs/phone-app-design.md`.
