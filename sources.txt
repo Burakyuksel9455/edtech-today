@@ -1,0 +1,22 @@
+# One source per line:  Name | address
+# The address can be:
+#   a website or feed      example.org/blog
+#   a GitHub project       github.com/owner/project
+#   a research search      research: learning analytics
+#   a LinkedIn topic       linkedin: instructional design
+# Lines starting with # are ignored.
+
+Open edX blog | https://openedx.org/blog/feed/
+Google education blog | https://blog.google/products-and-platforms/products/education/rss/
+eLearning Industry | https://elearningindustry.com/feed
+Josh Bersin | https://joshbersin.com/feed/
+EU digital strategy | https://digital-strategy.ec.europa.eu/en/rss.xml
+Godot news | https://godotengine.org/rss.xml
+Moodle releases | github.com/moodle/moodle
+Adapt framework releases | github.com/adaptlearning/adapt_framework
+Ralph learning record store | github.com/openfun/ralph
+Research: education and computing | research: cat:cs.CY AND all:education
+Research: learning analytics | research: learning analytics
+instructional design | linkedin: instructional design
+xAPI and learning analytics | linkedin: xAPI learning analytics
+AI in education | linkedin: AI in education

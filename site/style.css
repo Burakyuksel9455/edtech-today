@@ -1,0 +1,15 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0 auto;max-width:720px;padding:0 12px 32px;background:#0d131a;color:#e6edf3;font:15px/1.4 system-ui,sans-serif}
+header{display:flex;align-items:center;gap:8px;padding:12px 0}
+h1{flex:1;margin:0;font-size:22px}
+button,.button{min-height:40px;padding:0 12px;border:1px solid #2a3846;border-radius:6px;background:#131b24;color:inherit;font:inherit;font-size:13px;text-decoration:none;display:inline-flex;align-items:center}
+button[aria-pressed=true]{border-color:#f2b75f;color:#f2b75f}
+#status,#undo{color:#93a3b3;font-size:13px;margin:0 0 10px}
+section{border:1px solid #223040;border-radius:8px;background:#131b24;margin-bottom:10px}
+h2{display:flex;justify-content:space-between;align-items:center;margin:0;padding:6px 12px;min-height:52px;font-size:14px}
+article{border-top:1px solid #223040;padding:10px 12px 6px}
+article a{color:inherit;text-decoration:none;font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+small{display:block;color:#93a3b3;margin-top:3px}
+article div{display:flex;gap:4px;margin-left:-10px}
+article button{border-color:transparent;background:none;color:#93a3b3}
