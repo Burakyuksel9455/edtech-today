@@ -1,0 +1,22 @@
+# One keyword or phrase per line. Headlines that match are shown first.
+# Start a line with - to hide headlines containing those words.
+Moodle
+Open edX
+AI
+artificial intelligence
+AI tutor
+LMS
+xAPI
+cmi5
+learning analytics
+instructional design
+assessment
+accessibility
+WCAG
+EU AI Act
+VR
+XR
+serious games
+-hiring
+-job opening
+-webinar

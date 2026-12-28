@@ -15,8 +15,10 @@
   <h1 id="heading">Today</h1>
   <button id="savedToggle">Saved</button>
 </header>
+<input id="search" type="search" placeholder="Search headlines" aria-label="Search headlines">
 <p id="status" role="status">Loading…</p>
 <p id="undo" role="status" hidden>Hidden. <button>Undo</button></p>
+<button id="export" hidden>Export saved items</button>
 <main id="list"></main>
 
 <section id="sourcesView" class="view" hidden>
@@ -51,9 +53,28 @@
       <button type="button" id="disconnect" hidden>Disconnect</button>
     </form>
   </div>
+  <form class="card pad" id="interestForm">
+    <h2>What matters to you</h2>
+    <textarea id="interests" rows="10" aria-label="Keywords"></textarea>
+    <span class="note">One keyword per line. Start with - to hide. Saving needs the GitHub connection.</span>
+    <button class="primary">Save keywords</button>
+    <span class="note" id="interestNote" role="status"></span>
+  </form>
+  <div class="card pad">
+    <h2>AI summaries (optional)</h2>
+    <p class="note" id="aiState"></p>
+    <ol class="note">
+      <li>Create a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</li>
+      <li>Open <a href="https://github.com/Burakyuksel9455/edtech-today/settings/secrets/actions/new" target="_blank" rel="noopener">New repository secret</a> on GitHub.</li>
+      <li>Name: <b>AI_API_KEY</b>. Secret: your key. Save.</li>
+      <li>Tap <b>Fetch news now</b> below.</li>
+    </ol>
+    <p class="note">Only public headlines, feed text and your keywords are sent. Free plans have limits and may use what is sent to improve their models.</p>
+  </div>
   <div class="card pad">
     <h2>Today screen</h2>
     <label>Headlines shown<select id="limit"><option>10</option><option>15</option><option>20</option></select></label>
+    <p class="note" id="filtered"></p>
     <button id="unhide"></button>
     <button id="refresh">Fetch news now</button>
     <p class="note" id="settingsNote" role="status"></p>

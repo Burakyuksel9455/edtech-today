@@ -6,4 +6,7 @@ Learning technology news on your phone. GitHub refreshes it about every four hou
 - **Refresh now:** Actions → Update news → Run workflow.
 - GitHub pauses scheduled runs after 60 days with no changes to the repository. If the news stops updating, open Actions and turn the workflow back on.
 
-Saved and hidden items are kept only on your phone.
+- **Keywords:** `interests.txt` (or Settings in the app) decides what is shown first and what is hidden.
+- **AI summaries:** add a repository secret named `AI_API_KEY`. Optional variables: `AI_MODEL`, `AI_BASE_URL`.
+
+Saved items, notes and read marks are kept only on your phone.

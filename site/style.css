@@ -23,6 +23,7 @@ form,label{display:flex;flex-direction:column;gap:6px}
 form{gap:10px;margin-bottom:10px}
 input,select{width:100%;min-height:44px;padding:0 10px;border:1px solid #2a3846;border-radius:6px;background:#0d131a;color:inherit;font:inherit;font-size:16px}
 .view button{justify-content:center}
+form.pad{display:flex}
 .pad>button{width:100%;margin-top:10px}
 button.primary{background:#f2b75f;border-color:#f2b75f;color:#14110a;font-weight:600}
 .note{color:#93a3b3;font-size:13px}
@@ -33,3 +34,11 @@ ol.note{padding-left:18px}
 .row span{flex:1;min-width:0;overflow-wrap:anywhere}
 .row small.bad{color:#f08a8a}
 section.view{border:0;background:none;margin:0}
+#search{margin-bottom:8px}
+textarea{width:100%;padding:8px 10px;border:1px solid #2a3846;border-radius:6px;background:#0d131a;color:inherit;font:inherit;font-size:16px}
+article.read a{color:#8a9aab;font-weight:500}
+.tag{color:#f2b75f;font-weight:600}
+article p{margin:6px 0 0;font-size:13px;color:#c3ced9}
+article p.use{color:#f2d3a0}
+article textarea{margin-top:6px;font-size:14px}
+#export{width:100%;justify-content:center;margin-bottom:10px}
