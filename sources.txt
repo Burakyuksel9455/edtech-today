@@ -20,3 +20,36 @@ Research: learning analytics | research: learning analytics
 instructional design | linkedin: instructional design
 xAPI and learning analytics | linkedin: xAPI learning analytics
 AI in education | linkedin: AI in education
+Open edX Releases | github.com/openedx/edx-platform
+Canvas LMS Releases | github.com/instructure/canvas-lms
+EdSurge News & Analysis | https://www.edsurge.com/articles_rss
+LinkedIn Pulse: LMS & Credentials | linkedin: ("LMS" OR "Open Badges" OR "LTI 1.3" OR "composable learning")
+OpenAI Official News | https://openai.com/news/rss.xml
+Hugging Face Blog | https://huggingface.co/blog/feed.xml
+Model Context Protocol (MCP) Servers | github.com/modelcontextprotocol/servers
+Ollama Releases | github.com/ollama/ollama
+Docling Releases | github.com/docling-project/docling
+ArXiv: AI Tutors & Adaptive Learning | research: (cat:cs.CY OR cat:cs.AI) AND (all:"intelligent tutoring" OR all:"adaptive learning" OR all:"AI in education")
+Ars Technica AI | https://arstechnica.com/ai/feed/
+LinkedIn Pulse: Agentic AI & EdTech | linkedin: ("AI in education" OR "AI tutor" OR "agentic learning" OR "Model Context Protocol")
+Godot Engine Releases | github.com/godotengine/godot
+Unity Official Blog | https://blog.unity.com/feed
+Three.js Releases (Web 3D / WebGPU) | github.com/mrdoob/three.js
+Road to VR | https://www.roadtovr.com/feed/
+ArXiv: XR, Serious Games & Digital Twins | research: (cat:cs.HC OR cat:cs.GR) AND (all:"virtual reality training" OR all:"serious games" OR all:"digital twin training" OR all:"educational game")
+LinkedIn Pulse: XR & Game-Based Learning | linkedin: ("VR training" OR "XR learning" OR "serious games" OR "digital twin training")
+H5P Moodle Plugin Releases | github.com/h5p/h5p-moodle-plugin
+Quarto CLI (Docs-as-Code Publishing) | github.com/quarto-dev/quarto-cli
+LinkedIn Pulse: LXD & Learning Engineering | linkedin: ("instructional design" OR "learning engineering" OR "LXD" OR "elearning authoring")
+Yet Analytics SQL LRS (lrsql) | github.com/yetanalytics/lrsql
+Apache Superset Releases | github.com/apache/superset
+Metabase Releases | github.com/metabase/metabase
+DuckDB Releases | github.com/duckdb/duckdb
+ArXiv: Learning Analytics & EDM | research: (cat:cs.CY OR cat:cs.HC) AND (all:"learning analytics" OR all:"educational data mining" OR all:"knowledge tracing")
+LinkedIn Pulse: Learning Analytics & xAPI | linkedin: ("learning analytics" OR "xAPI" OR "cmi5" OR "Learning Record Store")
+Keycloak Releases (OIDC / SSO) | github.com/keycloak/keycloak
+n8n Automation Releases | github.com/n8n-io/n8n
+TechCrunch AI & Funding | https://techcrunch.com/category/artificial-intelligence/feed/
+LinkedIn Pulse: Skills & Corporate L&D | linkedin: ("skills intelligence" OR "corporate learning" OR "workforce analytics" OR "L&D technology")
+ArXiv: AI Governance & Multi-Agent Learning | research: (cat:cs.AI OR cat:cs.CY) AND (all:"AI governance education" OR all:"multi-agent learning" OR all:"synthetic learner")
+LinkedIn Pulse: EU AI Act & EdTech Governance | linkedin: ("EU AI Act" "education" OR "AI governance" "learning" OR "WCAG 2.2" "elearning")

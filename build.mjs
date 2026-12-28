@@ -55,7 +55,7 @@ async function read(address) {
     const wait = lastResearch + 3100 - Date.now();
     lastResearch = Date.now() + Math.max(0, wait);
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    const q = /^(all|cat|ti|abs|au):/.test(research[1]) ? research[1] : `all:"${research[1]}"`;
+    const q = /^\(*(all|cat|ti|abs|au):/.test(research[1]) ? research[1] : `all:"${research[1]}"`;
     return { topic: "Research", items: parseFeed((await get(`https://export.arxiv.org/api/query?search_query=${encodeURIComponent(q)}&sortBy=submittedDate&sortOrder=descending&max_results=10`)).body) };
   }
   const repo = address.match(/^(?:https?:\/\/)?github\.com\/([\w.-]+)\/([\w.-]+)\/?$/i);
